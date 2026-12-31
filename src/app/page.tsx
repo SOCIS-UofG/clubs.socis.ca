@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { getClubs } from "@/server/clubs";
+import { getLinks } from "@/server/siteLinks";
 import { can, PERMISSIONS } from "@/server/permissions";
 import { getUser } from "@/server/session";
 import { ClubRow } from "@/ui/ClubRow";
 import { Header } from "@/ui/Header";
-import { LINKS } from "@/ui/sites";
 
 export default async function ClubsPage() {
-  const [clubs, user] = await Promise.all([getClubs(), getUser()]);
+  const [clubs, user, links] = await Promise.all([
+    getClubs(),
+    getUser(),
+    getLinks(),
+  ]);
   const isAdmin = can(user, PERMISSIONS.admin);
 
   return (
@@ -20,7 +24,7 @@ export default async function ClubsPage() {
               New club
             </Link>
           ) : (
-            <a className="button big" href={LINKS.discord}>
+            <a className="button big" href={links.discord}>
               Start a new one
             </a>
           )
