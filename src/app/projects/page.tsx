@@ -1,19 +1,20 @@
 import { type Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/server/db";
+import { getLinks } from "@/server/siteLinks";
 import { can, PERMISSIONS } from "@/server/permissions";
 import { getUser } from "@/server/session";
 import { Header } from "@/ui/Header";
 import { readPicture } from "@/ui/picture";
 import { PictureView } from "@/ui/PictureView";
-import { LINKS } from "@/ui/sites";
 
 export const metadata: Metadata = { title: { absolute: "Projects | SOCIS" } };
 
 export default async function ProjectsPage() {
-  const [projects, user] = await Promise.all([
+  const [projects, user, links] = await Promise.all([
     db.initiative.findMany({ orderBy: { createdAt: "asc" } }),
     getUser(),
+    getLinks(),
   ]);
   const isAdmin = can(user, PERMISSIONS.admin);
 
@@ -27,7 +28,7 @@ export default async function ProjectsPage() {
               New project
             </Link>
           ) : (
-            <a className="button big" href={LINKS.discord}>
+            <a className="button big" href={links.discord}>
               Pitch an idea
             </a>
           )

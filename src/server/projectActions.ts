@@ -6,9 +6,9 @@ import { z } from "zod";
 import { type Result } from "@/ui/forms/useAction";
 import { toArtImage } from "@/ui/picture";
 import { db } from "./db";
-import { catchPhotoErrors, getFirstError, GONE, NOT_ALLOWED } from "./forms";
+import { catchUploadErrors, getFirstError, GONE, NOT_ALLOWED } from "./forms";
 import { PERMISSIONS } from "./permissions";
-import { deletePhoto, replacePicture } from "./photos";
+import { deleteUpload, replacePicture } from "./photos";
 import { projectSchema } from "./schemas";
 import { getUserWho } from "./session";
 
@@ -31,7 +31,7 @@ export async function createProject(form: FormData): Promise<Result> {
     return getFirstError(parsed.error);
   }
 
-  const result = await catchPhotoErrors(() =>
+  const result = await catchUploadErrors(() =>
     replacePicture(form, DEFAULT_IMAGE, (image) =>
       db.initiative.create({ data: { ...parsed.data, image } }),
     ),
@@ -65,7 +65,7 @@ export async function updateProject(
     return GONE;
   }
 
-  const result = await catchPhotoErrors(() =>
+  const result = await catchUploadErrors(() =>
     replacePicture(form, project.image, (image) =>
       db.initiative.update({ where: { id }, data: { ...parsed.data, image } }),
     ),
@@ -91,6 +91,6 @@ export async function deleteProject(rawId: string): Promise<Result> {
   }
 
   await db.initiative.delete({ where: { id } });
-  await deletePhoto(project.image);
+  await deleteUpload(project.image);
   showProjects();
 }
